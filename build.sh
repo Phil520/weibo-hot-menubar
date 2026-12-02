@@ -11,15 +11,24 @@ BUILD_DIR="$DIR/build"
 DIST_DIR="$DIR/dist"
 APP="$DIST_DIR/$APP_NAME.app"
 
-echo "==> 编译 Swift 源码"
+echo "==> 编译 Swift 源码（arm64 + x86_64）"
 rm -rf "$BUILD_DIR"
 mkdir -p "$BUILD_DIR"
 
-swiftc -O \
-  -swift-version 5 \
-  -target "$(uname -m)-apple-macos13.0" \
-  -o "$BUILD_DIR/$EXEC_NAME" \
-  Sources/*.swift
+for arch in arm64 x86_64; do
+  swiftc -O \
+    -swift-version 5 \
+    -target "${arch}-apple-macos13.0" \
+    -o "$BUILD_DIR/$EXEC_NAME-$arch" \
+    Sources/*.swift
+done
+
+echo "==> 合并为通用二进制"
+lipo -create \
+  "$BUILD_DIR/$EXEC_NAME-arm64" \
+  "$BUILD_DIR/$EXEC_NAME-x86_64" \
+  -output "$BUILD_DIR/$EXEC_NAME"
+chmod +x "$BUILD_DIR/$EXEC_NAME"
 
 echo "==> 打包 .app"
 rm -rf "$APP"

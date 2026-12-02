@@ -9,7 +9,9 @@ macOS 菜单栏小工具：抓取微博实时热搜榜，在屏幕右上角一�
 
 ## 安装
 
-需要 macOS 13+，只依赖 Xcode 命令行工具（`xcode-select --install`），无第三方库。
+需要 macOS 13+（Apple Silicon 与 Intel 均可），只依赖 Xcode 命令行工具（`xcode-select --install`），无第三方库。
+
+也可以不编译，直接下 [Releases](https://github.com/Phil520/weibo-hot-menubar/releases) 里的 `微博热搜.app`，拖到「应用程序」即可。
 
 ```bash
 git clone https://github.com/Phil520/weibo-hot-menubar.git
