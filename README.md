@@ -2,7 +2,7 @@
 
 macOS 菜单栏小工具：抓取微博实时热搜榜，在屏幕右上角一条一条轮播，带编号。
 
-<img src="docs/menubar.png" width="420" alt="菜单栏效果">
+![菜单栏效果](https://raw.githubusercontent.com/Phil520/weibo-hot-menubar/main/docs/menubar.png)
 
 左侧是自绘的火焰图标（单色 template，随深浅色菜单栏自动反色），右边是编号 + 热搜词。
 换条时文字向上翻走、下一条从下方接上，图标固定不动。
