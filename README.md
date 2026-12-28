@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Phil520/weibo-hot-menubar/main/docs/logo.png" width="140" alt="微博热搜 logo">
+</p>
+
 # 微博热搜 · 菜单栏工具
 
 macOS 菜单栏小工具：抓取微博实时热搜榜，在屏幕右上角一条一条轮播，带编号。

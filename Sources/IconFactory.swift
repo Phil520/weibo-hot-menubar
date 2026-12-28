@@ -51,10 +51,9 @@ enum IconFactory {
         return img
     }
 
-    /// Finder / 启动台里用的应用图标
+    /// 应用图标：圆角底板 + 青蓝紫渐变 + 白色微博眼（眼睛 + 信号弧）
     static func appIcon(pixels: CGFloat = 1024) -> NSImage {
-        let box = flameBox
-        return NSImage(size: NSSize(width: pixels, height: pixels), flipped: true) { rect in
+        NSImage(size: NSSize(width: pixels, height: pixels), flipped: true) { rect in
             guard let ctx = NSGraphicsContext.current?.cgContext else { return false }
             let S = rect.width
 
@@ -67,33 +66,70 @@ enum IconFactory {
             ctx.saveGState()
             ctx.addPath(platePath)
             ctx.clip()
-            let colors = [
-                NSColor(srgbRed: 1.00, green: 0.49, blue: 0.24, alpha: 1).cgColor,
-                NSColor(srgbRed: 0.90, green: 0.16, blue: 0.32, alpha: 1).cgColor
-            ]
-            if let grad = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(),
-                                     colors: colors as CFArray, locations: [0, 1]) {
-                ctx.drawLinearGradient(grad,
-                                       start: CGPoint(x: plate.minX, y: plate.minY),
-                                       end: CGPoint(x: plate.maxX, y: plate.maxY),
-                                       options: [])
-            }
+            drawWeiboMark(ctx, size: S)
             ctx.restoreGState()
-
-            // 白色火苗
-            let flameH = S * 0.50
-            let flameW = flameH * box.width / box.height
-            let s = flameH / box.height
-            ctx.saveGState()
-            ctx.translateBy(x: (S - flameW) / 2, y: (S - flameH) / 2 - S * 0.02)
-            ctx.scaleBy(x: s, y: s)
-            ctx.translateBy(x: -box.minX, y: -box.minY)
-            ctx.addPath(flamePath())
-            ctx.setFillColor(NSColor.white.cgColor)
-            ctx.fillPath()
-            ctx.restoreGState()
-
             return true
+        }
+    }
+
+    /// 在 S x S 画布（原点左上）上绘制：渐变底 + 微博眼
+    static func drawWeiboMark(_ ctx: CGContext, size S: CGFloat) {
+        let k = S / 1024
+
+        // 背景渐变：左上青 #06c8eb → 中间蓝 #3674ed → 右下紫 #9252de
+        let bgColors = [
+            CGColor(red: 0x06 / 255.0, green: 0xc8 / 255.0, blue: 0xeb / 255.0, alpha: 1),
+            CGColor(red: 0x36 / 255.0, green: 0x74 / 255.0, blue: 0xed / 255.0, alpha: 1),
+            CGColor(red: 0x92 / 255.0, green: 0x52 / 255.0, blue: 0xde / 255.0, alpha: 1)
+        ]
+        if let grad = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(),
+                                 colors: bgColors as CFArray,
+                                 locations: [0, 0.5, 1]) {
+            ctx.drawLinearGradient(grad,
+                                   start: CGPoint(x: 0, y: 0),
+                                   end: CGPoint(x: S, y: S),
+                                   options: [.drawsBeforeStartLocation, .drawsAfterEndLocation])
+        }
+
+        // 眼睛（椭圆 + 瞳孔镂空，瞳孔处透出背景）
+        let eyeCenter = CGPoint(x: 420 * k, y: 612 * k)
+        let eyeRX = 232 * k, eyeRY = 150 * k
+        let eyeRect = CGRect(x: eyeCenter.x - eyeRX, y: eyeCenter.y - eyeRY,
+                             width: eyeRX * 2, height: eyeRY * 2)
+        let pupilR = 60 * k
+        let pupilRect = CGRect(x: eyeCenter.x - pupilR, y: eyeCenter.y - pupilR,
+                               width: pupilR * 2, height: pupilR * 2)
+
+        ctx.saveGState()
+        ctx.addEllipse(in: eyeRect)
+        ctx.addEllipse(in: pupilRect)
+        ctx.clip(using: .evenOdd)
+        let eyeColors = [
+            CGColor(red: 1, green: 1, blue: 1, alpha: 1),
+            CGColor(red: 0xc9 / 255.0, green: 0xf0 / 255.0, blue: 0xfe / 255.0, alpha: 1)
+        ]
+        if let grad = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(),
+                                 colors: eyeColors as CFArray,
+                                 locations: [0, 1]) {
+            ctx.drawLinearGradient(grad,
+                                   start: CGPoint(x: 0, y: 0),
+                                   end: CGPoint(x: S, y: S),
+                                   options: [.drawsBeforeStartLocation, .drawsAfterEndLocation])
+        }
+        ctx.restoreGState()
+
+        // 右上两道信号弧
+        ctx.setStrokeColor(CGColor(red: 0xee / 255.0, green: 0xfc / 255.0, blue: 1, alpha: 1))
+        ctx.setLineCap(.round)
+        ctx.setLineJoin(.round)
+        for (radius, width) in [(272.0, 44.0), (380.0, 44.0)] {
+            ctx.setLineWidth(CGFloat(width) * k)
+            ctx.addArc(center: eyeCenter,
+                       radius: CGFloat(radius) * k,
+                       startAngle: -74 * .pi / 180,
+                       endAngle: -12 * .pi / 180,
+                       clockwise: false)
+            ctx.strokePath()
         }
     }
 }
