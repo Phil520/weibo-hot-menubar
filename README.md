@@ -4,6 +4,10 @@
 
 # 微博热搜 · 菜单栏工具
 
+[![version](https://img.shields.io/badge/version-1.1.0-4f7cff)](https://github.com/Phil520/weibo-hot-menubar/releases)
+![platform](https://img.shields.io/badge/macOS-13%2B%20%7C%20universal-111111)
+![license](https://img.shields.io/badge/license-MIT-2ea44f)
+
 macOS 菜单栏小工具：抓取微博实时热搜榜，在屏幕右上角一条一条轮播，带编号。
 
 ![菜单栏效果](https://raw.githubusercontent.com/Phil520/weibo-hot-menubar/main/docs/menubar.png)
@@ -11,11 +15,18 @@ macOS 菜单栏小工具：抓取微博实时热搜榜，在屏幕右上角一�
 左侧是自绘的火焰图标（单色 template，随深浅色菜单栏自动反色），右边是编号 + 热搜词。
 换条时文字向上翻走、下一条从下方接上，图标固定不动。
 
+## 关于原创
+
+- 本项目由 **huihui（GitHub [@Phil520](https://github.com/Phil520)）** 原创设计与开发，首次发布于 2026 年 12 月；本仓库是唯一官方来源。
+- **代码**：抓取、解析、菜单栏轮播、翻页动画、开机自启全部由作者手写，纯 AppKit、无第三方库（实现细节见下文「实现上的两个坑」）。
+- **Logo 与图标**：青蓝紫渐变底、白色火焰加星芒火星的应用图标，以及菜单栏里的单色火焰，均为作者原创设计，用贝塞尔路径在 [`Sources/IconFactory.swift`](Sources/IconFactory.swift) 里逐笔绘制，不是网图，也不是现成模板。
+- 按 MIT 协议开源，欢迎学习、自用和二次修改；转载或引用请注明出处并保留作者署名，请勿删去署名后当成自己的原创作品发布。
+
 ## 安装
 
 需要 macOS 13+（Apple Silicon 与 Intel 均可），只依赖 Xcode 命令行工具（`xcode-select --install`），无第三方库。
 
-也可以不编译，直接下 [Releases](https://github.com/Phil520/weibo-hot-menubar/releases) 里的 `微博热搜.app`，拖到「应用程序」即可。
+也可以不编译，直接下 [Releases](https://github.com/Phil520/weibo-hot-menubar/releases) 里的压缩包，解压后把 `微博热搜.app` 拖到「应用程序」即可。
 
 ```bash
 git clone https://github.com/Phil520/weibo-hot-menubar.git
@@ -94,6 +105,8 @@ weibo-hot-menubar/
 │   ├── HotSearchService.swift 抓取与解析
 │   ├── Prefs.swift            偏好设置与缓存
 │   └── LoginItem.swift        开机自启（LaunchAgent）
+├── AppIcon.icns            应用图标（由 IconFactory.swift 生成）
+├── docs/                   README 用的 logo 与效果图
 ├── Info.plist
 ├── build.sh                   编译打包 → dist/微博热搜.app
 └── install.sh                 安装到 /Applications 并启动
@@ -108,6 +121,13 @@ cd weibo-hot-menubar
 
 纯 AppKit，无第三方依赖，`swiftc` 直接编译。要求 macOS 13 及以上。
 
+## 版本记录
+
+| 版本 | 日期 | 内容 |
+| --- | --- | --- |
+| **v1.1.0** | 2026-12-28 | 全新原创 Logo：青蓝紫渐变底 + 白色火焰热点符号 + 星芒火星，应用图标同步更新 |
+| **v1.0.0** | 2026-12-02 | 首个公开版本：菜单栏热搜轮播、上翻过渡动画、通用二进制 |
+
 ## 许可证
 
-MIT，见 [LICENSE](LICENSE)。
+MIT，见 [LICENSE](LICENSE)。版权归原作者 huihui（Phil520）所有。
